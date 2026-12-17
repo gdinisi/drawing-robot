@@ -1,0 +1,10 @@
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.ino text eol=lf
+*.rle text eol=lf
+*.png binary
+*.jpg binary
+*.step -diff
+*.dxf -diff
+*.slx binary
