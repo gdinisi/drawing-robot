@@ -4,8 +4,8 @@ How the pen is made to follow the trajectory: CoreXY model, two-level control de
 
 | File | Contents |
 |---|---|
-| [`control/simulink/`](../control/simulink/) | Simulink model of the full control loop |
-| [`control/arduino_first_version/`](../control/arduino_first_version/commande_jacobienne/commande_jacobienne.ino) | First Arduino implementation (direct transcription of the model) |
+| [`control/simulink/`](simulink/) | Simulink model of the full control loop |
+| [`control/arduino_first_version/`](arduino_first_version/commande_jacobienne/commande_jacobienne.ino) | First Arduino implementation (direct transcription of the model) |
 | [`arduino/controle_moteur/`](../arduino/controle_moteur/controle_moteur.ino) | Final implementation |
 
 ---
@@ -43,18 +43,37 @@ flowchart LR
     MCD -->|p| C
 ```
 
-![Simulink model](images/control/schema_simulink.png)
+![Simulink model](images/schema_simulink.png)
+
+**Why two levels?** The pen has to follow a path defined in the plane of the sheet ($x$, $y$), but the only things we can act on are the angles of the two motors. The control is therefore split in two:
+
+- the **high level** works in the sheet's frame: it decides *where each motor should be* at every instant so that the pen follows the drawing;
+- the **low level** works on each motor separately: it makes the motor *actually reach* the angle it was given, despite its inertia and friction.
+
+The two levels are cascaded: the output of the high level ($\theta_d$) is the setpoint of the low level. The low level is much faster than the high level, so seen from the high level the motors almost instantly follow their setpoints.
 
 ### High level: inverse velocity control
+
+The high level receives the desired trajectory from the trajectory generator: the position $p_d(t)$ and velocity $v_d(t)$ the pen should have. It works in three steps:
+
+1. **Cartesian velocity command.** It computes the velocity the pen should have now. This is the trajectory velocity $v_d$ (feedforward, so the pen moves without waiting for an error to build up), plus a proportional correction $k_p (p_d - p)$ that pulls the pen back towards the path if it drifts away. The actual pen position $p$ is obtained from the measured motor angles through the forward kinematics.
+2. **Conversion to motor velocities.** The inverse Jacobian turns this Cartesian velocity into the angular velocities of the two motors.
+3. **Integration.** Integrating these velocities gives the angle setpoints $\theta_d$ sent to the low level.
 
 $$
 v_{cmd} = v_d + k_p\,(p_d - p), \qquad \dot\theta_d = J^{-1} v_{cmd}, \qquad \theta_d = \int \dot\theta_d\,dt
 $$
 
-- The feedforward $v_d$ removes the tracking lag of a pure P controller.
-- With a perfect low level, the error obeys $\dot e = -k_p e$: time constant $1/k_p = 67$ ms for $k_p = 15$ s⁻¹.
+With a perfect low level, the error obeys $\dot e = -k_p e$: time constant $1/k_p = 67$ ms for $k_p = 15$ s⁻¹.
 
-### Low level: motors
+### Low level: motor position control
+
+The low level is one independent loop per motor. It compares the angle setpoint $\theta_d$ from the high level with the measured angle $\theta$, and a PI controller computes the motor command $u$ from this error:
+
+- the **proportional** term reacts immediately to the error and sets the speed of the response;
+- the **integral** term cancels the remaining error, so the motor ends exactly at its setpoint even with friction or a load from the belt.
+
+Each motor is modelled as a first-order system (gain $K$, time constant $\tau$), which gives the following loop:
 
 $$
 \frac{\theta(s)}{U(s)} = \frac{K}{1 + \tau s}, \qquad C(s) = P + \frac{I}{s}, \qquad
@@ -70,19 +89,21 @@ $$
 
 Closed-loop poles: $-6190$ and $-0.75$ s⁻¹. The slow pole is cancelled by the PI zero ($-I/P = -0.75$), so the loop behaves as a very fast first-order system: no overshoot, zero steady-state error.
 
+On the real robot, this loop is not coded by us: it is the position controller built into each Dynamixel motor. The model reproduces it to check, in simulation, that the full cascade follows the trajectory.
+
 ## 3. Simulation
 
 The Simulink model chains all the blocks above and plots the pen position ("Dessin Robot" block). Final test trajectory: Lissajous curve $x_d = x_c + 25 \sin(0.5t)$, $y_d = y_c + 20 \sin t$ (cm), over 10 s.
 
 Earlier version of the model (12/10), circular setpoint (radius 0.5, centre (1.2, 0.5)), 30 s: the pen starts from the origin, joins the circle and follows it.
 
-![Simulated circle tracking](images/control/simulation_dessin_cercle.png)
+![Simulated circle tracking](images/simulation_dessin_cercle.png)
 
 ## 4. Implementation on the Arduino Mega
 
 ### First version: the model, block by block
 
-[`commande_jacobienne.ino`](../control/arduino_first_version/commande_jacobienne/commande_jacobienne.ino), sampling period $T_e = 30$ ms:
+[`commande_jacobienne.ino`](arduino_first_version/commande_jacobienne/commande_jacobienne.ino), sampling period $T_e = 30$ ms:
 
 1. straight-line trajectory at constant speed;
 2. read motor angles → forward kinematics → pen position $p$;

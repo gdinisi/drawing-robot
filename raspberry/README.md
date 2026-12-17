@@ -1,6 +1,6 @@
-# How it works
+# How it works (Raspberry Pi software)
 
-This page covers the software chain from the received image to the list of points sent to the motors. Kinematics, motor control and pen control are described in [control.md](control.md).
+This page covers the software chain from the received image to the list of points sent to the motors. Kinematics, motor control and pen control are described in [control/README.md](../control/README.md).
 
 ```
  Jury (PC)               Arduino Mega                     Raspberry Pi

@@ -1,5 +1,7 @@
 # Usage
 
+Installation, running a drawing and operating scripts.
+
 ## Installation
 
 **Raspberry Pi** (Raspberry Pi OS):

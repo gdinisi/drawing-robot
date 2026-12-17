@@ -39,7 +39,7 @@ Each motor sits in a back corner, with 2 idler pulleys in each front corner and 
 - **Belt A** (upper): pen carriage → left Y carriage pulley → motor A (back left) → front left idler → front right idler → right Y carriage pulley → pen carriage.
 - **Belt B** (lower): the symmetric path, around motor B (back right).
 
-Displacements: $\Delta A = \Delta y - \Delta x$ and $\Delta B = \Delta y + \Delta x$, hence $\Delta x = (\Delta B - \Delta A)/2$ and $\Delta y = (\Delta A + \Delta B)/2$. This is the kinematic model used by the control (see [docs/control.md](../docs/control.md)).
+Displacements: $\Delta A = \Delta y - \Delta x$ and $\Delta B = \Delta y + \Delta x$, hence $\Delta x = (\Delta B - \Delta A)/2$ and $\Delta y = (\Delta A + \Delta B)/2$. This is the kinematic model used by the control (see [control/README.md](../control/README.md)).
 
 ## Design points
 

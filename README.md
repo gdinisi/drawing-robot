@@ -5,12 +5,12 @@ A pen plotter that receives an image in **RLE** format on an Arduino Mega, uses 
 Built by a team of seven students for Start'n'Go 2026.
 
 <p align="center">
-  <img src="docs/photos/robot_side_view.jpg" alt="The finished robot in the arena" height="420">
-  <img src="docs/photos/pen_carriage_drawing.jpg" alt="Pen carriage drawing an image" height="420">
+  <img src="photos/robot_side_view.jpg" alt="The finished robot in the arena" height="420">
+  <img src="photos/pen_carriage_drawing.jpg" alt="Pen carriage drawing an image" height="420">
   <img src="cad/images/vue_ensemble.png" alt="CAD model of the robot" height="420">
 </p>
 
-> The finished robot in the arena, the pen carriage drawing an image, and the CAD model. More photos in [`docs/photos/`](docs/photos/).
+> The finished robot in the arena, the pen carriage drawing an image, and the CAD model. More photos in [`photos/`](photos/).
 
 ---
 
@@ -30,7 +30,7 @@ In a team of seven, I was in charge of the **mechanical design (CAD)** and of th
   <img src="cad/images/schema_courroies.png" alt="CoreXY belt paths" height="200">
 </p>
 
-### Control engineering — [docs/control.md](docs/control.md)
+### Control engineering — [control/README.md](control/README.md)
 
 - Modelled the **CoreXY kinematics** (forward / inverse models, constant Jacobian) and its effect on speed depending on direction.
 - Designed a **two-level control scheme** in **Simulink**: high-level inverse velocity control (feedforward + proportional correction, inverse Jacobian) and low-level PI control of each motor.
@@ -38,7 +38,7 @@ In a team of seven, I was in charge of the **mechanical design (CAD)** and of th
 - Result: **3.4 mm maximum tracking error** on the real robot.
 
 <p align="center">
-  <img src="docs/images/control/schema_simulink.png" alt="Simulink model of the control loop" width="800">
+  <img src="control/images/schema_simulink.png" alt="Simulink model of the control loop" width="800">
 </p>
 
 ## What the robot does
@@ -68,11 +68,11 @@ In a team of seven, I was in charge of the **mechanical design (CAD)** and of th
 .
 ├── arduino/
 │   └── controle_moteur/        Final Mega firmware (reception, CoreXY control, pen, safety checks)
-├── control/
+├── control/                    Control engineering documentation (README) and Simulink figures
 │   ├── simulink/               Simulink model of the control scheme (high level + motor PI)
 │   └── arduino_first_version/  First implementation of the control law on the Mega
 ├── cad/                        Parametric CAD (CadQuery): STEP parts, laser cutting, top plate, 3D viewer
-├── raspberry/
+├── raspberry/                  Pi software (README: how the processing chain works)
 │   ├── main.py                 Main Pi program (loop: RLE → photo → coordinates)
 │   ├── lancement_arduino.py    Compiles and uploads the Mega firmware from the Pi
 │   ├── requirements.txt
@@ -85,9 +85,9 @@ In a team of seven, I was in charge of the **mechanical design (CAD)** and of th
 │       ├── gestion_serial.py     Serial read / write
 │       ├── setup.py              Opens the serial port and the camera (with reconnection)
 │       └── constante.py          All Pi-side settings
-├── tools/                      Operating scripts (restart, pen adjustment, sending an image)
+├── tools/                      Operating scripts and usage guide (README)
 ├── examples/                   Test images (.png) and their RLE version (.rle)
-└── docs/                       Detailed documentation and images
+└── photos/                     Photos of the finished robot
 ```
 
 The source code (identifiers and comments) is in French, as written during the project.
@@ -110,14 +110,14 @@ python tools/envoyer_rle.py <port> examples/horses.png      # converts the image
 python tools/envoyer_rle.py <port> "CROIX 30 30"            # test command
 ```
 
-The full procedure (carriage start position, pen adjustment, test commands) is in [docs/usage.md](docs/usage.md).
+The full procedure (carriage start position, pen adjustment, test commands) is in [tools/README.md](tools/README.md).
 
 ## Documentation
 
-- [Control engineering](docs/control.md): CoreXY model, two-level control, Simulink simulation, Arduino implementation.
+- [Control engineering](control/README.md): CoreXY model, two-level control, Simulink simulation, Arduino implementation.
 - [Mechanical design (CAD)](cad/README.md): architecture, printed parts, laser-cut plate, design versions.
-- [How it works](docs/how_it_works.md): image processing, vision, serial protocol, safety.
-- [Usage](docs/usage.md): installation, running a drawing, tools.
+- [How it works](raspberry/README.md): image processing, vision, serial protocol, safety.
+- [Usage](tools/README.md): installation, running a drawing, tools.
 
 ## Results
 
